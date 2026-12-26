@@ -82,7 +82,8 @@ export default function Main() {
           <h1>What’s in your kitchen?</h1>
           <p>Fill the bag with three or more ingredients and get a recipe you can cook today.</p>
           <form action={(formData) => addIngredient(formData.get('ingredient'))}>
-            <input type="text" name="ingredient" aria-label="Add an ingredient" placeholder="Try calamansi" maxLength={40} autoComplete="off" />
+            <label htmlFor="ingredient">Type any ingredient you have</label>
+            <input id="ingredient" type="text" name="ingredient" placeholder="Try calamansi, tofu or bangus" maxLength={40} autoComplete="off" />
             <button className="button">Add</button>
           </form>
         </div>

@@ -6,7 +6,7 @@ const SUGGESTIONS = ['Chicken', 'Garlic', 'Onion', 'Tomato', 'Egg', 'Rice', 'Soy
 export default function Pantry(props) {
   return (
     <section className="pantry" aria-labelledby="pantry-title">
-      <h2 id="pantry-title">From the market</h2>
+      <h2 id="pantry-title">Or grab a common one</h2>
       <ul>
         {SUGGESTIONS.map((name) => (
           <li key={name}>

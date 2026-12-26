@@ -54,7 +54,7 @@ export default function Bayong(props) {
       <div className="bayong-front">
         <div className="bayong-label">
           {ingredients.length === 0 ? (
-            <p>Your bag is empty. Type an ingredient or pick one from the market.</p>
+            <p>Your bag is empty. Type any ingredient, or grab a common one.</p>
           ) : (
             <ul>
               {listed.map((item) => (

@@ -202,8 +202,16 @@ h3 {
 
 .intro form {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 22px;
+}
+
+.intro label {
+  flex-basis: 100%;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .intro input {
@@ -411,8 +419,9 @@ h3 {
 
 /* Market */
 .pantry h2 {
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: normal;
 }
 
 .pantry ul {
@@ -422,7 +431,7 @@ h3 {
   margin-top: 12px;
 }
 
-.pantry button {
+.pantry li button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -440,12 +449,12 @@ h3 {
   transition: rotate 0.2s, scale 0.2s;
 }
 
-.pantry button:hover:not(:disabled) .illustration {
+.pantry li button:hover:not(:disabled) .illustration {
   rotate: -6deg;
   scale: 1.08;
 }
 
-.pantry button:disabled {
+.pantry li button:disabled {
   opacity: 0.35;
   cursor: default;
 }
