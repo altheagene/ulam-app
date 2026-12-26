@@ -1,0 +1,15 @@
+# Render reads this file to set up the app.
+services:
+  - type: web
+    name: ulam
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      # Render asks for this value. Never write the key in this file.
+      - key: OPENROUTER_API_KEY
+        sync: false
