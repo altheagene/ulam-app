@@ -72,7 +72,8 @@ export default function Bayong(props) {
           <div className="bayong-action">
             <p role="status">{status}</p>
             <button type="button" className="button" disabled={missing > 0 || loading} onClick={props.onCook}>
-              Get a recipe
+              {loading && <span className="spinner" aria-hidden="true" />}
+              {loading ? 'Cooking…' : 'Get a recipe'}
             </button>
           </div>
         </div>

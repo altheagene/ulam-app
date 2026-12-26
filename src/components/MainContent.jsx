@@ -1,10 +1,16 @@
 import React from 'react'
 import Bayong from './Bayong.jsx'
+import Cooking from './Cooking.jsx'
 import Pantry from './Pantry.jsx'
 import RecipePage from './RecipePage.jsx'
 
 const MOST_INGREDIENTS = 20
 const FAILED = 'The recipe didn’t come through. Your ingredients are still here, so please try again.'
+
+function scrollTo(element, block) {
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  element.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block })
+}
 
 export default function Main() {
   const [ingredients, setIngredients] = React.useState([])
@@ -13,6 +19,8 @@ export default function Main() {
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState('')
   const recipeTitle = React.useRef(null)
+  const recipeArea = React.useRef(null)
+  const errorMessage = React.useRef(null)
 
   const used = ingredients.map((item) => item.toLowerCase())
 
@@ -55,11 +63,16 @@ export default function Main() {
     }
   }
 
+  // Follow what's happening: to the pot while it cooks, or to the message if it fails.
+  React.useEffect(() => {
+    if (loading) scrollTo(recipeArea.current, 'center')
+    else if (error) scrollTo(errorMessage.current, 'center')
+  }, [loading, error])
+
   React.useEffect(() => {
     if (!result) return
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     recipeTitle.current.focus({ preventScroll: true })
-    recipeTitle.current.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' })
+    scrollTo(recipeArea.current, 'start')
   }, [result])
 
   return (
@@ -76,10 +89,10 @@ export default function Main() {
         <Bayong ingredients={ingredients} loading={loading} onRemove={removeIngredient} onCook={getRecipe} />
         <Pantry used={used} onAdd={addIngredient} />
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
-      {result && (
-        <div className="recipe">
-          <RecipePage recipe={result.recipe} photo={result.photo} titleRef={recipeTitle} />
+      {error && <p className="error" role="alert" ref={errorMessage}>{error}</p>}
+      {(loading || result) && (
+        <div className="recipe" ref={recipeArea}>
+          {loading ? <Cooking /> : <RecipePage recipe={result.recipe} photo={result.photo} titleRef={recipeTitle} />}
         </div>
       )}
     </main>
