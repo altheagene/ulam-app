@@ -22,7 +22,7 @@ function placeInBag(index, total) {
   }
 }
 
-/** The woven market bag: what you have so far, and the button that asks for a recipe. */
+/** The woven market bag: what you have so far, and the button that asks for recipes. */
 export default function Bayong(props) {
   const { ingredients, loading } = props
   const missing = MINIMUM - ingredients.length
@@ -31,8 +31,8 @@ export default function Bayong(props) {
   const listed = [...ingredients].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
 
   let status = `${ingredients.length} ingredients ready`
-  if (missing > 0) status = `Add ${missing} more ${ingredients.length > 0 ? 'to get a recipe' : 'ingredients to start'}`
-  if (loading) status = 'Writing your recipe…'
+  if (missing > 0) status = `Add ${missing} more ${ingredients.length > 0 ? 'to get recipes' : 'ingredients to start'}`
+  if (loading) status = 'Writing your recipes…'
 
   return (
     <section className="bayong" aria-label="Your ingredients">
@@ -69,11 +69,14 @@ export default function Bayong(props) {
               ))}
             </ul>
           )}
+          {ingredients.length > 0 && (
+            <button type="button" className="bayong-empty" onClick={props.onRemoveAll}>Remove all</button>
+          )}
           <div className="bayong-action">
             <p role="status">{status}</p>
             <button type="button" className="button" disabled={missing > 0 || loading} onClick={props.onCook}>
               {loading && <span className="spinner" aria-hidden="true" />}
-              {loading ? 'Cooking…' : 'Get a recipe'}
+              {loading ? 'Cooking…' : 'Get recipes'}
             </button>
           </div>
         </div>

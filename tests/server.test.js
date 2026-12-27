@@ -8,11 +8,11 @@ const BAG = ['Chicken', 'Garlic', 'Onion']
 async function start(t, options = {}) {
   const asked = []
   const app = createApp({
-    getRecipe: async (ingredients) => {
+    getRecipes: async (ingredients) => {
       asked.push(ingredients)
-      return { title: 'Adobo', dish: '', recipe: '# Adobo' }
+      return [{ title: 'Adobo', dish: '', cuisine: 'Filipino', recipe: '# Adobo' }]
     },
-    getPhoto: async () => null,
+    getPhotos: async () => [null],
     ...options,
   })
   const server = app.listen(0)
@@ -35,11 +35,11 @@ test('the health check answers without asking the AI', async (t) => {
   assert.equal(asked.length, 0)
 })
 
-test('a good request returns a recipe, with tidy ingredients', async (t) => {
+test('a good request returns recipes, with tidy ingredients', async (t) => {
   const { asked, cook } = await start(t)
   const response = await cook({ ingredients: [' Chicken ', 'Garlic', 'Red\nonion'] })
   assert.equal(response.status, 200)
-  assert.deepEqual(await response.json(), { recipe: '# Adobo', photo: null })
+  assert.deepEqual(await response.json(), { recipes: [{ recipe: '# Adobo', cuisine: 'Filipino', photo: null }] })
   assert.deepEqual(asked, [['Chicken', 'Garlic', 'Red onion']])
 })
 
@@ -70,7 +70,7 @@ test('one visitor can’t request endless recipes', async (t) => {
 
 test('an AI failure doesn’t leak its details', async (t) => {
   t.mock.method(console, 'error', () => {})
-  const { cook } = await start(t, { getRecipe: async () => { throw new Error('secret detail') } })
+  const { cook } = await start(t, { getRecipes: async () => { throw new Error('secret detail') } })
   const response = await cook({ ingredients: BAG })
   assert.equal(response.status, 502)
   assert.ok(!(await response.text()).includes('secret'))

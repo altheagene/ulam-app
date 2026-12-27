@@ -24,6 +24,8 @@ export function parseRecipe(text) {
 }
 
 function readBullets(body) {
-  const bullets = [...body.matchAll(/^\s*(?:[-*•]|\d+[.)])\s+(.+)$/gm)]
-  return [...new Set(bullets.map(([, item]) => item.replace(/\*/g, '').trim()))]
+  const bullets = [...body.matchAll(/^\s*(?:[-*•]|\d+[.)])\s+(.+)$/gm)].map(([, item]) => item)
+  // The AI sometimes forgets the bullets and writes one ingredient per line.
+  const items = bullets.length > 0 ? bullets : body.split('\n')
+  return [...new Set(items.map((item) => item.replace(/\*/g, '').trim()).filter(Boolean))]
 }

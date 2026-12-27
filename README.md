@@ -1,11 +1,11 @@
 # Ulam
 
-Add the ingredients you have to a woven bayong and get a recipe you can cook today. *Ulam* is the Filipino word for the main dish eaten with rice.
+Add the ingredients you have to a woven bayong and get three dishes to choose from. *Ulam* is the Filipino word for the main dish eaten with rice.
 
 ## What it does
 
-- Suggests a Filipino home-style dish when the ingredients suit one.
-- Shows a real photo of the dish from Wikipedia, with credit to the photographer.
+- Suggests three dishes from cuisines around the world, in a cookbook you flip through.
+- Shows a real photo of a dish, with credit to the photographer, only when it matches the recipe. The AI checks each photo, so a recipe without shrimp shouldn't show shrimp. If nothing matches, there is no photo.
 - Works on desktop and phones.
 
 ## Built with
@@ -17,9 +17,9 @@ Add the ingredients you have to a woven bayong and get a recipe you can cook tod
 
 ## How it works
 
-The page sends the ingredients to a small server. The server checks them, asks the AI for a recipe, finds a photo and sends both back. The server exists so the OpenRouter key never reaches the browser.
+The page sends the ingredients to a small server. The server checks them, picks three dishes that fit from its own menu (`server/menu.js`), has the AI write the recipes, checks photos against them and sends everything back. If the menu has too few matches, the AI suggests the rest. The server exists so the OpenRouter key never reaches the browser.
 
-To protect the key's credit, each visitor can request 10 recipes every 10 minutes, and everyone together can request 100 a day. These counts reset when the server restarts.
+To protect the key's credit, each visitor can make 10 requests every 10 minutes, and everyone together can request 100 a day. These counts reset when the server restarts.
 
 ## Run it on your computer
 

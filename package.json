@@ -2,7 +2,7 @@
   "name": "ulam",
   "private": true,
   "version": "1.0.0",
-  "description": "Turns the ingredients you have into a Filipino home-style recipe",
+  "description": "Turns the ingredients you have into three recipes to choose from",
   "type": "module",
   "engines": {
     "node": ">=22.9"

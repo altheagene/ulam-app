@@ -36,11 +36,13 @@ const DISHES = [
 const MISLEADING = /longgani[sz]a|escabeche|p[ou]chero|lumpia/
 
 /** Picks the Wikipedia page for a recipe, or null when a photo would be a wrong guess. */
-export function findDishPage(title, dish) {
+export function findDishPage({ title, dish, cuisine }) {
+  // Other cuisines share some of these names. Mexican adobo, for example, is a different dish.
+  if (!/filipino|philippine/i.test(cuisine)) return dish || null
   for (const name of [title.toLowerCase(), dish.toLowerCase()]) {
     const match = DISHES.find(([words]) => words.test(name))
     if (match) return match[1]
     if (MISLEADING.test(name)) return null
   }
-  return !dish || /^none$/i.test(dish) ? null : dish
+  return dish || null
 }

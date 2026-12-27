@@ -1,16 +1,15 @@
 import ReactMarkdown from 'react-markdown'
 import DishPhoto from './DishPhoto.jsx'
-import { parseRecipe } from '../parseRecipe.js'
 
-/** The finished recipe, laid out like an open cookbook: the dish on the left page, the steps on the right. */
+/** One recipe as two pages of a cookbook: the dish on the left, the steps on the right. */
 export default function RecipePage(props) {
-  const { title, intro, amounts, sections } = parseRecipe(props.recipe)
+  const { title, intro, amounts, sections, photo, role } = props
 
   return (
-    <article className="recipe-page">
+    <article className="recipe-page" data-role={role} inert={role !== undefined && role !== 'open'}>
       <div className="recipe-dish">
         <h2 ref={props.titleRef} tabIndex={-1}>{title}</h2>
-        {props.photo && <DishPhoto photo={props.photo} />}
+        {photo && <DishPhoto photo={photo} />}
         {amounts.length > 0 && (
           <section className="recipe-ingredients">
             <h3>Ingredients</h3>

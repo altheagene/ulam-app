@@ -2,9 +2,9 @@ import { fileURLToPath } from 'node:url'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
-import { findDishPhoto } from './dishPhoto.js'
+import { findDishPhotos } from './dishPhoto.js'
 import { readIngredients } from './ingredients.js'
-import { writeRecipe } from './recipe.js'
+import { writeRecipes } from './recipe.js'
 
 const BUILT_PAGE = fileURLToPath(new URL('../dist', import.meta.url))
 const MINUTE = 60 * 1000
@@ -22,7 +22,7 @@ function limit(windowMs, max, error, options) {
 }
 
 /** Builds the server. Tests pass their own functions, so they never spend credit. */
-export function createApp({ getRecipe = writeRecipe, getPhoto = findDishPhoto } = {}) {
+export function createApp({ getRecipes = writeRecipes, getPhotos = findDishPhotos } = {}) {
   const app = express()
   // Render puts a proxy in front of the app, so the visitor's address is in a header.
   if (process.env.RENDER) app.set('trust proxy', 1)
@@ -56,11 +56,14 @@ export function createApp({ getRecipe = writeRecipe, getPhoto = findDishPhoto } 
     }),
     async (req, res) => {
       try {
-        const { title, dish, recipe } = await getRecipe(req.ingredients)
-        res.json({ recipe, photo: await getPhoto(title, dish) })
+        const recipes = await getRecipes(req.ingredients)
+        const photos = await getPhotos(recipes)
+        res.json({
+          recipes: recipes.map(({ recipe, cuisine }, index) => ({ recipe, cuisine, photo: photos[index] })),
+        })
       } catch (err) {
         console.error('Recipe failed:', err.response?.data ?? err.message)
-        res.status(502).json({ error: 'The recipe didn’t come through. Please try again.' })
+        res.status(502).json({ error: 'The recipes didn’t come through. Please try again.' })
       }
     },
   )

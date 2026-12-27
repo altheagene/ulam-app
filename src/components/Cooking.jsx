@@ -22,7 +22,7 @@ export default function Cooking() {
           </g>
         </g>
       </svg>
-      <h2>Cooking up your recipe…</h2>
+      <h2>Cooking up your recipes…</h2>
       <p>This can take a few moments.</p>
       <div className="cooking-bar" aria-hidden="true" />
     </div>

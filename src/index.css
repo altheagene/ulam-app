@@ -408,6 +408,20 @@ h3 {
   stroke-linecap: round;
 }
 
+.bayong-empty {
+  align-self: flex-start;
+  min-height: 34px;
+  margin-block: -10px;
+  color: var(--soft);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bayong-empty:hover {
+  color: var(--plum);
+}
+
 .bayong-action {
   display: flex;
   flex-wrap: wrap;
@@ -592,6 +606,129 @@ h3 {
   overflow: hidden;
 }
 
+/* The book: every dish lies in the same place, so its size stays the same when a page turns. */
+.book {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.book-title {
+  width: fit-content;
+  margin: 0 auto 22px;
+  padding: 8px 24px 6px;
+  border-radius: 5px;
+  background: var(--card);
+  font-family: 'Covered By Your Grace', cursive;
+  font-size: clamp(34px, 4vw, 44px);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: center;
+}
+
+.book-title:focus {
+  outline: 0;
+}
+
+.book-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding-inline: clamp(8px, 2vw, 24px);
+}
+
+.book-tabs li {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-tabs button {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border-radius: 10px 10px 0 0;
+  background: #e7cfa3;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.book-tabs button:hover {
+  background: #f0dcb6;
+}
+
+.book-tabs button[aria-current] {
+  padding-block: 13px;
+  background: var(--plum);
+  color: #fff;
+}
+
+.book-tabs span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.book-pages {
+  display: grid;
+}
+
+.book .recipe-page {
+  grid-area: 1 / 1;
+}
+
+.book-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.book-nav p {
+  padding: 4px 14px;
+  border-radius: 8px;
+  background: var(--card);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.book-nav .button:disabled {
+  visibility: hidden;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone the dishes slide past each other. */
+@media (max-width: 799px) {
+  .recipe-page:is([data-role='closed'], [data-role='closing']) {
+    display: none;
+  }
+
+  [data-turn='next'] [data-role='open'] {
+    animation: slide-in 0.35s ease-out;
+  }
+
+  [data-turn='back'] [data-role='open'] {
+    animation: slide-in 0.35s ease-out;
+    --from: -60px;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: var(--from, 60px);
+  }
+}
+
 /* Left page: the dish */
 .recipe-dish,
 .recipe-steps {
@@ -719,6 +856,97 @@ h3 {
   .recipe-steps {
     box-shadow: inset 18px 0 18px -18px #5b3a1440;
   }
+
+  .recipe-page[data-role='closed'] {
+    visibility: hidden;
+  }
+
+  /*
+   * The page being turned is two halves back to back: the old dish on its front and the new one
+   * on its back. Each half hides when it faces away.
+   */
+  .book-pages[data-turn] .recipe-page {
+    overflow: visible;
+  }
+
+  .book-pages[data-turn] :is(.recipe-dish, .recipe-steps) {
+    position: relative;
+    backface-visibility: hidden;
+    animation: 0.7s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+  }
+
+  .recipe-dish {
+    transform-origin: right;
+  }
+
+  .recipe-steps {
+    background: var(--card);
+    transform-origin: left;
+  }
+
+  [data-turn='next'] [data-role='closing'] .recipe-steps,
+  [data-turn='back'] [data-role='closing'] .recipe-dish,
+  [data-turn='next'] [data-role='open'] .recipe-dish,
+  [data-turn='back'] [data-role='open'] .recipe-steps {
+    z-index: 2;
+  }
+
+  [data-turn='next'] [data-role='closing'] .recipe-dish,
+  [data-turn='back'] [data-role='closing'] .recipe-steps {
+    z-index: 1;
+  }
+
+  [data-turn='next'] [data-role='closing'] .recipe-steps {
+    animation-name: turn-left-away;
+  }
+
+  [data-turn='next'] [data-role='open'] .recipe-dish {
+    animation-name: turn-left-in;
+  }
+
+  [data-turn='back'] [data-role='closing'] .recipe-dish {
+    animation-name: turn-right-away;
+  }
+
+  [data-turn='back'] [data-role='open'] .recipe-steps {
+    animation-name: turn-right-in;
+  }
+}
+
+@keyframes turn-left-away {
+  from {
+    transform: perspective(2400px) rotateY(0);
+  }
+  to {
+    transform: perspective(2400px) rotateY(-180deg);
+  }
+}
+
+@keyframes turn-left-in {
+  from {
+    transform: perspective(2400px) rotateY(180deg);
+  }
+  to {
+    transform: perspective(2400px) rotateY(0);
+  }
+}
+
+@keyframes turn-right-away {
+  from {
+    transform: perspective(2400px) rotateY(0);
+  }
+  to {
+    transform: perspective(2400px) rotateY(180deg);
+  }
+}
+
+@keyframes turn-right-in {
+  from {
+    transform: perspective(2400px) rotateY(-180deg);
+  }
+  to {
+    transform: perspective(2400px) rotateY(0);
+  }
 }
 
 @media (min-width: 920px) {
@@ -740,6 +968,10 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .recipe-page[data-role='closing'] {
+    visibility: hidden;
+  }
+
   * {
     animation: none !important;
     transition: none !important;

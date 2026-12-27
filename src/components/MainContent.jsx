@@ -1,11 +1,11 @@
 import React from 'react'
 import Bayong from './Bayong.jsx'
+import Book from './Book.jsx'
 import Cooking from './Cooking.jsx'
 import Pantry from './Pantry.jsx'
-import RecipePage from './RecipePage.jsx'
 
 const MOST_INGREDIENTS = 20
-const FAILED = 'The recipe didn’t come through. Your ingredients are still here, so please try again.'
+const FAILED = 'The recipes didn’t come through. Your ingredients are still here, so please try again.'
 
 function scrollTo(element, block) {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -14,10 +14,11 @@ function scrollTo(element, block) {
 
 export default function Main() {
   const [ingredients, setIngredients] = React.useState([])
-  // What the page shows: the recipe and a photo of the dish, if there is one.
-  const [result, setResult] = React.useState(null)
+  // The suggested dishes, each with its recipe, cuisine and a photo if one matches.
+  const [recipes, setRecipes] = React.useState(null)
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState('')
+  const ingredientInput = React.useRef(null)
   const recipeTitle = React.useRef(null)
   const recipeArea = React.useRef(null)
   const errorMessage = React.useRef(null)
@@ -40,7 +41,14 @@ export default function Main() {
     setIngredients((prev) => prev.filter((item) => item !== name))
   }
 
-  async function getRecipe() {
+  function removeAll() {
+    setError('')
+    setIngredients([])
+    // The button disappears with the ingredients, so keyboard users continue from the input.
+    ingredientInput.current.focus({ preventScroll: true })
+  }
+
+  async function getRecipes() {
     setLoading(true)
     setError('')
     try {
@@ -53,8 +61,8 @@ export default function Main() {
       // 429 means a limit was reached, and the server explains which one.
       if (response.status === 429) return setError(data.error)
       if (!response.ok) throw new Error(`Server answered ${response.status}`)
-      if (!data.recipe) throw new Error('The answer had no recipe')
-      setResult({ recipe: data.recipe, photo: data.photo })
+      if (!data.recipes?.length) throw new Error('The answer had no recipes')
+      setRecipes(data.recipes)
     } catch (err) {
       console.error(err)
       setError(FAILED)
@@ -70,30 +78,30 @@ export default function Main() {
   }, [loading, error])
 
   React.useEffect(() => {
-    if (!result) return
+    if (!recipes) return
     recipeTitle.current.focus({ preventScroll: true })
     scrollTo(recipeArea.current, 'start')
-  }, [result])
+  }, [recipes])
 
   return (
     <main>
       <div className="kitchen">
         <div className="intro">
           <h1>What’s in your kitchen?</h1>
-          <p>Fill the bag with three or more ingredients and get a recipe you can cook today.</p>
+          <p>Fill the bag with three or more ingredients and get three dishes to choose from.</p>
           <form action={(formData) => addIngredient(formData.get('ingredient'))}>
             <label htmlFor="ingredient">Type any ingredient you have</label>
-            <input id="ingredient" type="text" name="ingredient" placeholder="Try calamansi, tofu or bangus" maxLength={40} autoComplete="off" />
+            <input ref={ingredientInput} id="ingredient" type="text" name="ingredient" placeholder="Try calamansi, tofu or bangus" maxLength={40} autoComplete="off" />
             <button className="button">Add</button>
           </form>
         </div>
-        <Bayong ingredients={ingredients} loading={loading} onRemove={removeIngredient} onCook={getRecipe} />
+        <Bayong ingredients={ingredients} loading={loading} onRemove={removeIngredient} onRemoveAll={removeAll} onCook={getRecipes} />
         <Pantry used={used} onAdd={addIngredient} />
       </div>
       {error && <p className="error" role="alert" ref={errorMessage}>{error}</p>}
-      {(loading || result) && (
+      {(loading || recipes) && (
         <div className="recipe" ref={recipeArea}>
-          {loading ? <Cooking /> : <RecipePage recipe={result.recipe} photo={result.photo} titleRef={recipeTitle} />}
+          {loading ? <Cooking /> : <Book recipes={recipes} titleRef={recipeTitle} />}
         </div>
       )}
     </main>
