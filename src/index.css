@@ -901,7 +901,7 @@ h3 {
 
   /* The arrows sit beside the book and stay in view while a long recipe scrolls. */
   .book {
-    max-width: 1264px;
+    max-width: 1104px;
     padding-inline: 72px;
   }
 
@@ -1016,6 +1016,68 @@ h3 {
   }
   to {
     transform: perspective(2400px) rotateY(0);
+  }
+}
+
+/* On a wide screen the book stays small enough to see whole. */
+@media (min-width: 1100px) {
+  .recipe {
+    padding-block: 84px;
+  }
+
+  .recipe-page {
+    max-width: 960px;
+    font-size: 16px;
+  }
+
+  .book-title {
+    margin-bottom: 14px;
+    font-size: 36px;
+  }
+
+  .recipe-dish,
+  .recipe-steps {
+    padding: 28px 34px;
+  }
+
+  .recipe-page h2 {
+    font-size: 46px;
+  }
+
+  .recipe-page h3 {
+    margin-bottom: 8px;
+    font-size: 20px;
+  }
+
+  .dish-photo {
+    margin-top: 14px;
+  }
+
+  .dish-photo img {
+    aspect-ratio: 2 / 1;
+  }
+
+  .recipe-ingredients {
+    margin-top: 16px;
+  }
+
+  .recipe-ingredients ul {
+    columns: 2 150px;
+    column-gap: 24px;
+  }
+
+  .recipe-ingredients li {
+    padding-block: 5px;
+  }
+
+  .recipe-intro {
+    margin-bottom: 18px;
+    padding: 10px 16px;
+  }
+
+  .recipe-steps ol > li {
+    margin-bottom: 9px;
+    padding-left: 32px;
   }
 }
 
