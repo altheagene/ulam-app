@@ -56,26 +56,18 @@ function variedFirst(ideas) {
   return [...varied, ...ideas.filter((idea) => !varied.includes(idea))]
 }
 
-/** Picks dishes from the menu. The AI only suggests some when too few fit the ingredients. */
+/** Picks up to three dishes from the menu. The AI only suggests some when none fit the ingredients. */
 export async function chooseDishes(ingredients, ask = askAI) {
   const fromMenu = variedFirst(dishesFor(ingredients)).slice(0, DISHES)
-  if (fromMenu.length === DISHES) return fromMenu
+  if (fromMenu.length > 0) return fromMenu
 
-  try {
-    const bag = ingredients.join(', ')
-    const ideas = readIdeas(await ask(ideasPrompt(ingredients), { maxTokens: 400, timeout: 20000 })).filter(
-      ({ title, dish }) =>
-        !namesOtherFood(`${title} ${dish}`, bag) &&
-        !fromMenu.some((item) => item.title.toLowerCase() === title.toLowerCase()),
-    )
-    return [...fromMenu, ...variedFirst(ideas)].slice(0, DISHES)
-  } catch (err) {
-    if (fromMenu.length === 0) throw err
-    return fromMenu
-  }
+  const bag = ingredients.join(', ')
+  const ideas = readIdeas(await ask(ideasPrompt(ingredients), { maxTokens: 400, timeout: 20000 }))
+  const possible = ideas.filter(({ title, dish }) => !namesOtherFood(`${title} ${dish}`, bag))
+  return variedFirst(possible).slice(0, DISHES)
 }
 
-/** Chooses a few dishes, then has the AI write their recipes at the same time. One failure doesn't stop the others. */
+/** Chooses the dishes, then has the AI write their recipes at the same time. One failure doesn't stop the others. */
 export async function writeRecipes(ingredients, ask = askAI) {
   const ideas = await chooseDishes(ingredients, ask)
   const answers = await Promise.allSettled(

@@ -677,24 +677,51 @@ h3 {
   grid-area: 1 / 1;
 }
 
-.book-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 20px;
+.book-spread {
+  position: relative;
 }
 
-.book-nav p {
-  padding: 4px 14px;
-  border-radius: 8px;
-  background: var(--card);
-  font-weight: 600;
-  white-space: nowrap;
+.book-side {
+  position: absolute;
+  z-index: 3;
+  top: 22px;
 }
 
-.book-nav .button:disabled {
-  visibility: hidden;
+.book-side[data-side='back'] {
+  left: 6px;
+}
+
+.book-side[data-side='next'] {
+  right: 6px;
+}
+
+.book-side button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: #fff;
+  transition: background-color 0.15s;
+}
+
+.book-side button:hover {
+  background: #74204f;
+}
+
+.book-side button[aria-disabled='true'] {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.book-side svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .visually-hidden {
@@ -710,6 +737,17 @@ h3 {
 @media (max-width: 799px) {
   .recipe-page:is([data-role='closed'], [data-role='closing']) {
     display: none;
+  }
+
+  .book-tabs button {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+
+  /* Leaves room for the arrows on both sides of the title. */
+  .book .recipe-page h2 {
+    padding-inline: 38px;
+    font-size: 40px;
   }
 
   [data-turn='next'] [data-role='open'] {
@@ -859,6 +897,38 @@ h3 {
 
   .recipe-page[data-role='closed'] {
     visibility: hidden;
+  }
+
+  /* The arrows sit beside the book and stay in view while a long recipe scrolls. */
+  .book {
+    max-width: 1264px;
+    padding-inline: 72px;
+  }
+
+  .book-side {
+    top: 0;
+    bottom: 0;
+  }
+
+  .book-side[data-side='back'] {
+    left: -68px;
+  }
+
+  .book-side[data-side='next'] {
+    right: -68px;
+  }
+
+  .book-side button {
+    position: sticky;
+    top: calc(50vh - 26px);
+    width: 52px;
+    height: 52px;
+    margin-block: 200px 40px;
+  }
+
+  .book-pages:not([data-last]) .recipe-steps,
+  .book-pages:not([data-first]) .recipe-dish {
+    cursor: pointer;
   }
 
   /*

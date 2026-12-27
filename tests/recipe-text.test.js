@@ -31,7 +31,13 @@ test('three dishes of different cuisines come from the menu, without asking the 
   assert.equal(new Set(dishes.map(({ cuisine }) => cuisine)).size, 3)
 })
 
-test('the AI fills in when the menu has too few dishes, with food the person has', async () => {
+test('one fitting dish is enough, so the AI isn’t asked for more', async () => {
+  const noAI = async () => assert.fail('The AI was asked')
+  const dishes = await chooseDishes(['Shrimp', 'Garlic', 'Dill'], noAI)
+  assert.deepEqual(dishes.map(({ title }) => title), ['Gambas al Ajillo'])
+})
+
+test('the AI suggests dishes when none on the menu fit, with food the person has', async () => {
   const ask = async () => 'Shrimp Taco | Taco | Mexican\nBeet Salad | Beetroot | Russian\nBorscht | Borscht | Ukrainian'
   const dishes = await chooseDishes(['Beetroot', 'Dill', 'Sour cream'], ask)
   assert.deepEqual(dishes.map(({ title }) => title), ['Beet Salad', 'Borscht'])

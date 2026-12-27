@@ -88,7 +88,7 @@ export default function Main() {
       <div className="kitchen">
         <div className="intro">
           <h1>What’s in your kitchen?</h1>
-          <p>Fill the bag with three or more ingredients and get three dishes to choose from.</p>
+          <p>Fill the bag with three or more ingredients and get dishes you can cook today.</p>
           <form action={(formData) => addIngredient(formData.get('ingredient'))}>
             <label htmlFor="ingredient">Type any ingredient you have</label>
             <input ref={ingredientInput} id="ingredient" type="text" name="ingredient" placeholder="Try calamansi, tofu or bangus" maxLength={40} autoComplete="off" />

@@ -4,12 +4,26 @@ import { parseRecipe } from '../parseRecipe.js'
 
 const TURN_TIME = 700
 
-/** The suggested dishes as one cookbook. Tabs jump to a dish, and the buttons turn a page. */
+/** The suggested dishes as one cookbook. Tabs jump to a dish. The side arrows, a swipe or a click on a page turn it. */
+function Arrow(props) {
+  const next = props.direction === 'next'
+  return (
+    <div className="book-side" data-side={props.direction}>
+      <button type="button" aria-label={next ? 'Next dish' : 'Previous dish'} aria-disabled={props.atEnd} onClick={props.onClick}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={next ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} />
+        </svg>
+      </button>
+    </div>
+  )
+}
+
 export default function Book(props) {
   const [open, setOpen] = React.useState(0)
   // While a page turns, both the old and the new dish are showing.
   const [turn, setTurn] = React.useState(null)
   const touchStart = React.useRef(null)
+  const book = React.useRef(null)
   const dishes = props.recipes.map((item) => ({ ...parseRecipe(item.recipe), cuisine: item.cuisine, photo: item.photo }))
   const last = dishes.length - 1
 
@@ -23,6 +37,16 @@ export default function Book(props) {
     if (turn || index === open || index < 0 || index > last) return
     setTurn({ from: open, direction: index > open ? 'next' : 'back' })
     setOpen(index)
+    // On a phone a recipe is long, so start the next one from its top.
+    const isPhone = window.matchMedia('(max-width: 799px)').matches
+    if (isPhone && book.current.getBoundingClientRect().top < 0) book.current.scrollIntoView()
+  }
+
+  // The right side goes forward and the left side goes back, unless the click was for a link or to select text.
+  function clickPage(event) {
+    if (event.target.closest('a') || !window.getSelection().isCollapsed) return
+    const { left, width } = event.currentTarget.getBoundingClientRect()
+    turnTo(open + (event.clientX > left + width / 2 ? 1 : -1))
   }
 
   // Swiping sideways turns the page, but scrolling down doesn't.
@@ -55,21 +79,24 @@ export default function Book(props) {
           </li>
         ))}
       </ul>
-      <div
-        className="book-pages"
-        data-turn={turn?.direction}
-        onTouchStart={(event) => { touchStart.current = event.touches.length === 1 ? event.touches[0] : null }}
-        onTouchEnd={endSwipe}
-      >
-        {dishes.map((dish, index) => (
-          <RecipePage key={dish.title} {...dish} role={role(index)} />
-        ))}
+      <div className="book-spread" ref={book}>
+        <Arrow direction="back" atEnd={open === 0} onClick={() => turnTo(open - 1)} />
+        <div
+          className="book-pages"
+          data-turn={turn?.direction}
+          data-first={open === 0 || undefined}
+          data-last={open === last || undefined}
+          onClick={clickPage}
+          onTouchStart={(event) => { touchStart.current = event.touches.length === 1 ? event.touches[0] : null }}
+          onTouchEnd={endSwipe}
+        >
+          {dishes.map((dish, index) => (
+            <RecipePage key={dish.title} {...dish} role={role(index)} />
+          ))}
+        </div>
+        <Arrow direction="next" atEnd={open === last} onClick={() => turnTo(open + 1)} />
       </div>
-      <nav className="book-nav" aria-label="Turn the page">
-        <button type="button" className="button" disabled={open === 0} onClick={() => turnTo(open - 1)}>Previous dish</button>
-        <p role="status"><span className="visually-hidden">{dishes[open].title}, </span>{open + 1} of {dishes.length}</p>
-        <button type="button" className="button" disabled={open === last} onClick={() => turnTo(open + 1)}>Next dish</button>
-      </nav>
+      <p className="visually-hidden" role="status">{dishes[open].title}, {open + 1} of {dishes.length}</p>
     </div>
   )
 }
